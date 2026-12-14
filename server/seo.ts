@@ -4,15 +4,15 @@
  */
 import type { Express } from "express";
 
-const BASE_URL = "https://justputzit.com";
+const BASE_URL = "https://www.justputzit.com";
 
 // All city slugs we have dedicated landing pages for
 const CITY_SLUGS = [
-  "jackson-ms",
-  "madison-wi",
-  "milwaukee-wi",
-  "chicago-il",
-  "atlanta-ga",
+  { slug: "jackson-ms", priority: "0.5" },
+  { slug: "madison-wi", priority: "0.5" },
+  { slug: "milwaukee-wi", priority: "0.9" },
+  { slug: "chicago-il", priority: "0.5" },
+  { slug: "atlanta-ga", priority: "0.5" },
 ];
 
 // Static public pages
@@ -24,6 +24,10 @@ const STATIC_PAGES = [
   { path: "/activity-board", priority: "0.8", changefreq: "daily" },
   { path: "/community", priority: "0.7", changefreq: "weekly" },
   { path: "/events", priority: "0.8", changefreq: "daily" },
+  { path: "/things-to-do", priority: "0.8", changefreq: "weekly" },
+  { path: "/entertainment", priority: "0.7", changefreq: "weekly" },
+  { path: "/privacy", priority: "0.3", changefreq: "monthly" },
+  { path: "/terms", priority: "0.3", changefreq: "monthly" },
 ];
 
 function buildSitemap(): string {
@@ -40,12 +44,12 @@ function buildSitemap(): string {
   ).join("");
 
   const cityEntries = CITY_SLUGS.map(
-    slug => `
+    ({ slug, priority }) => `
   <url>
     <loc>${BASE_URL}/city/${slug}</loc>
     <lastmod>${now}</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <priority>${priority}</priority>
   </url>`
   ).join("");
 
@@ -72,12 +76,16 @@ export function registerSEORoutes(app: Express) {
 Allow: /
 Allow: /city/
 Allow: /events
+Allow: /things-to-do
+Allow: /entertainment
 Allow: /activity-board
 Allow: /community
 Allow: /safety
 Allow: /campus
+Allow: /privacy
+Allow: /terms
 
-# Block private/auth pages from indexing
+# Block private pages from indexing (auth pages use noindex shells and headers instead)
 Disallow: /api/
 Disallow: /onboarding
 Disallow: /interview
