@@ -5,6 +5,12 @@
 export const cleanEnv = (value: string | undefined): string =>
   (value ?? "").trim().replace(/^(["'])(.*)\1$/s, "$2").trim();
 
+export const PRODUCTION_SITE_URL = "https://www.justputzit.com";
+
+/** Public site origin for server-built links, with a safe production default. */
+export const normalizeSiteUrl = (value: string | undefined): string =>
+  cleanEnv(value).replace(/\/+$/, "") || PRODUCTION_SITE_URL;
+
 const list = (value: string | undefined) =>
   cleanEnv(value)
     .split(",")
@@ -30,4 +36,5 @@ export const ENV = {
   cronSecret: cleanEnv(process.env.CRON_SECRET),
   adminEmails: list(process.env.ADMIN_EMAILS).map(email => email.toLowerCase()),
   corsOrigins: list(process.env.CORS_ORIGINS),
+  siteUrl: normalizeSiteUrl(process.env.VITE_SITE_URL),
 };

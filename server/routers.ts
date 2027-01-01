@@ -2655,10 +2655,9 @@ Return JSON with questions array, each having optionA and optionB.`,
     // Generate (or retrieve) the current user's personal invite code
     getMyInviteCode: protectedProcedure.mutation(async ({ ctx }) => {
       const code = await generateInviteCode(ctx.user.id);
-      const baseUrl = process.env.VITE_SITE_URL ?? "https://putzitapp-6zuussay.manus.space";
       return {
         code,
-        inviteUrl: `${baseUrl}/join?ref=${code}`,
+        inviteUrl: `${ENV.siteUrl}/join?ref=${code}`,
       };
     }),
 
