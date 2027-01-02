@@ -7,6 +7,7 @@
 
 import type { Request, Response } from "express";
 import { scrapeAllLaCrosseEventsWithHealth, scrapeAllMadisonEventsWithHealth, scrapeAllMilwaukeeEventsWithHealth } from "./communityScraper";
+import { scrapeAllCivicCenterEventsWithHealth } from "./civicCenterScraper";
 import { recordEventSourceHealth, upsertScrapedEvents } from "./db";
 
 export async function scrapeEventsHandler(req: Request, res: Response) {
@@ -14,18 +15,19 @@ export async function scrapeEventsHandler(req: Request, res: Response) {
 
     console.log(`[scheduledScrape] Starting nightly community event scrape`);
 
-    const [milwaukee, madison, laCrosse] = await Promise.all([
+    const [milwaukee, madison, laCrosse, civicCenters] = await Promise.all([
       scrapeAllMilwaukeeEventsWithHealth(),
       scrapeAllMadisonEventsWithHealth(),
       scrapeAllLaCrosseEventsWithHealth(),
+      scrapeAllCivicCenterEventsWithHealth(),
     ]);
     const milwaukeeEvents = milwaukee.events;
     const madisonEvents = madison.events;
-    const events = [...milwaukeeEvents, ...madisonEvents, ...laCrosse.events];
-    console.log(`[scheduledScrape] Scraped ${events.length} total events across Milwaukee/Waukesha, Madison, and La Crosse`);
+    const events = [...milwaukeeEvents, ...madisonEvents, ...laCrosse.events, ...civicCenters.events];
+    console.log(`[scheduledScrape] Scraped ${events.length} total events across Milwaukee/Waukesha, Madison, La Crosse, and civic centers`);
 
     const inserted = await upsertScrapedEvents(events);
-    const sourceOutcomes = [...milwaukee.outcomes, ...madison.outcomes, ...laCrosse.outcomes];
+    const sourceOutcomes = [...milwaukee.outcomes, ...madison.outcomes, ...laCrosse.outcomes, ...civicCenters.outcomes];
     await Promise.all(sourceOutcomes.map(recordEventSourceHealth));
     console.log(`[scheduledScrape] Inserted ${inserted} new events`);
 

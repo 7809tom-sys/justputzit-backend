@@ -291,7 +291,7 @@ function chicagoOffsetMinutes(date: Date) {
   return (asUtc - date.getTime()) / 60_000;
 }
 
-function chicagoCalendarDate(year: number, month: number, day: number, hour: number, minute: number) {
+export function chicagoCalendarDate(year: number, month: number, day: number, hour: number, minute: number) {
   const utcGuess = Date.UTC(year, month, day, hour, minute, 0, 0);
   let result = new Date(utcGuess - chicagoOffsetMinutes(new Date(utcGuess)) * 60_000);
   const correctedOffset = chicagoOffsetMinutes(result);
@@ -550,7 +550,7 @@ export async function scrapeWaukeshaChamber(now = new Date()): Promise<ScrapedEv
 }
 
 /** Guess a category from title/description keywords */
-function guessCategory(text: string): string {
+export function guessCategory(text: string): string {
   const t = text.toLowerCase();
   if (/karaoke/i.test(t)) return "karaoke";
   if (/comedy|comic|improv|stand-?up/i.test(t)) return "comedy";
